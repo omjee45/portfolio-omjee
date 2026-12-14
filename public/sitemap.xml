@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TODO: replace YOUR-DOMAIN.example with your deployed domain -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://YOUR-DOMAIN.example/</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/hackathon-builds</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/freelance-work</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/cloud-devops</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/academic-projects</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/aquatwin</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/vocaldesk</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/agentshield</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/ecomm-ai</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/qraftai</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/projects/smartcart</loc></url>
+</urlset>

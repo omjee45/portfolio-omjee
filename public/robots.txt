@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: replace YOUR-DOMAIN.example with your deployed domain
+Sitemap: https://YOUR-DOMAIN.example/sitemap.xml
