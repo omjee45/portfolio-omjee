@@ -20,3 +20,25 @@ body,
     scroll-behavior: smooth;
   }
 }
+
+/* Squiggle animation for background music toggle */
+@keyframes squiggle {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(0.6);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.7);
+  }
+}
+
+.squiggle-anim {
+  animation: squiggle 0.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  transform-origin: center;
+}

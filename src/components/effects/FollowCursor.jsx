@@ -1,87 +1,97 @@
-// WhiteFireTailCursor.jsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const TRAIL_COUNT = 12;
 const BASE_SIZE = 16;
 const DECAY = 0.85;
 const LERP_MAIN = 0.6;
 const LERP_TAIL = 0.5;
-const MAX_SEGMENT_DISTANCE = 5; // 🔥 prevents tail separation at high speed
+const MAX_SEGMENT_DISTANCE = 5;
+const SPEED_THRESHOLD = 0.5;
+const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary';
 
-export default function WhiteFireTailCursor() {
-  const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
-  const [trail, setTrail] = useState(
-    () => Array.from({ length: TRAIL_COUNT }, () => ({ x: -100, y: -100 }))
-  );
+export default function FollowCursor() {
+  const wrapperRef = useRef(null);
+  const mainRef = useRef(null);
+  const trailRefs = useRef([]);
 
-  const targetRef = useRef({ x: -100, y: -100 });
-  const cursorRef = useRef({ x: -100, y: -100 });
-  const trailRef = useRef(
-    Array.from({ length: TRAIL_COUNT }, () => ({ x: -100, y: -100 }))
-  );
-
-  // ✅ Track mouse + hide native cursor
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      targetRef.current = { x: e.clientX, y: e.clientY };
-    };
+    if (typeof window === "undefined") return undefined;
 
+    const canHover = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+    if (!canHover) return undefined;
+
+    // Inject cursor: none only while mounted on "/" with fine pointer
     const style = document.createElement("style");
-    style.innerHTML = `* { cursor: none !important; }`;
+    style.setAttribute("data-follow-cursor", "true");
+    style.textContent = "* { cursor: none !important; }";
     document.head.appendChild(style);
 
-    window.addEventListener("mousemove", handleMouseMove);
+    const target = { x: -100, y: -100 };
+    const lastTarget = { x: -100, y: -100 };
+    const cursor = { x: -100, y: -100 };
+    const trail = Array.from({ length: TRAIL_COUNT }, () => ({ x: -100, y: -100 }));
 
-    return () => {
-      document.head.removeChild(style);
-      window.removeEventListener("mousemove", handleMouseMove);
+    let rafId = null;
+    let isVisible = false;
+    let isHovering = false;
+    let isHiddenTab = document.hidden;
+
+    const setVisibility = (show) => {
+      isVisible = show;
+      if (wrapperRef.current) {
+        wrapperRef.current.style.opacity = show ? "1" : "0";
+      }
     };
-  }, []);
 
-  // ✅ Fire-tail animation loop
-  useEffect(() => {
-    let rafId;
+    const setScale = (hovering) => {
+      if (isHovering === hovering) return;
+      isHovering = hovering;
+      if (mainRef.current) {
+        mainRef.current.style.width = `${hovering ? BASE_SIZE * 2 : BASE_SIZE}px`;
+        mainRef.current.style.height = `${hovering ? BASE_SIZE * 2 : BASE_SIZE}px`;
+      }
+    };
 
-    let lastTarget = { x: -100, y: -100 };
-
-    const SPEED_THRESHOLD = 0.5; // lower = more sensitive stop detection
+    const updateTransforms = () => {
+      if (mainRef.current) {
+        mainRef.current.style.transform = `translate3d(${cursor.x}px, ${cursor.y}px, 0) translate(-50%, -50%)`;
+      }
+      for (let i = 0; i < TRAIL_COUNT; i += 1) {
+        const node = trailRefs.current[i];
+        if (node) {
+          node.style.transform = `translate3d(${trail[i].x}px, ${trail[i].y}px, 0) translate(-50%, -50%)`;
+        }
+      }
+    };
 
     const animate = () => {
-      const target = targetRef.current;
-      const cursor = cursorRef.current;
-      const trailPositions = trailRef.current.slice();
+      if (isHiddenTab) {
+        rafId = null;
+        return;
+      }
 
-      // ✅ Detect motion speed
-      const speed = Math.hypot(
-        target.x - lastTarget.x,
-        target.y - lastTarget.y
-      );
+      const speed = Math.hypot(target.x - lastTarget.x, target.y - lastTarget.y);
+      lastTarget.x = target.x;
+      lastTarget.y = target.y;
 
-      lastTarget = { ...target };
-
-      // ✅ Smooth main cursor
       cursor.x += (target.x - cursor.x) * LERP_MAIN;
       cursor.y += (target.y - cursor.y) * LERP_MAIN;
 
       if (speed < SPEED_THRESHOLD) {
-        // ✅ If nearly stopped → instantly collapse tail into cursor
-        for (let i = 0; i < TRAIL_COUNT; i++) {
-          trailPositions[i].x += (cursor.x - trailPositions[i].x) * 0.17;
-          trailPositions[i].y += (cursor.y - trailPositions[i].y) * 0.17;
+        for (let i = 0; i < TRAIL_COUNT; i += 1) {
+          trail[i].x += (cursor.x - trail[i].x) * 0.17;
+          trail[i].y += (cursor.y - trail[i].y) * 0.17;
         }
       } else {
-        // ✅ Normal fire-tail behavior while moving
+        trail[0].x += (cursor.x - trail[0].x) * LERP_TAIL;
+        trail[0].y += (cursor.y - trail[0].y) * LERP_TAIL;
 
-        trailPositions[0].x += (cursor.x - trailPositions[0].x) * LERP_TAIL;
-        trailPositions[0].y += (cursor.y - trailPositions[0].y) * LERP_TAIL;
-
-        for (let i = 1; i < TRAIL_COUNT; i++) {
-          const prev = trailPositions[i - 1];
-          const curr = trailPositions[i];
-
-          let dx = prev.x - curr.x;
-          let dy = prev.y - curr.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+        for (let i = 1; i < TRAIL_COUNT; i += 1) {
+          const prev = trail[i - 1];
+          const curr = trail[i];
+          const dx = prev.x - curr.x;
+          const dy = prev.y - curr.y;
+          const dist = Math.hypot(dx, dy);
 
           if (dist > MAX_SEGMENT_DISTANCE) {
             const ratio = MAX_SEGMENT_DISTANCE / dist;
@@ -94,52 +104,100 @@ export default function WhiteFireTailCursor() {
         }
       }
 
-      cursorRef.current = cursor;
-      trailRef.current = trailPositions;
-
-      setCursorPos({ x: cursor.x, y: cursor.y });
-      setTrail(trailPositions.map((p) => ({ ...p })));
-
-      rafId = requestAnimationFrame(animate);
+      updateTransforms();
+      rafId = window.requestAnimationFrame(animate);
     };
 
-    animate();
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (rafId === null && !isHiddenTab) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const handleMouseMove = (e) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      if (!isVisible) setVisibility(true);
+
+      const interactive = Boolean(e.target?.closest?.(INTERACTIVE_SELECTOR));
+      setScale(interactive);
+      startLoop();
+    };
+
+    const handleMouseLeave = () => {
+      setVisibility(false);
+    };
+
+    const handleVisibilityChange = () => {
+      isHiddenTab = document.hidden;
+      if (isHiddenTab) {
+        stopLoop();
+      } else if (isVisible) {
+        startLoop();
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.documentElement.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    startLoop();
+
+    return () => {
+      stopLoop();
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (style.parentNode) {
+        style.parentNode.removeChild(style);
+      }
+    };
   }, []);
 
   return (
-    <>
-      <div className="mix-blend-difference z-[9998] pointer-events-none fixed inset-0">
-        {/* Main cursor */}
-        <div
-          className="pointer-events-none fixed z-[9999] rounded-full bg-white -translate-x-1/2 -translate-y-1/2"
-          style={{
-            width: BASE_SIZE,
-            height: BASE_SIZE,
-            left: cursorPos.x,
-            top: cursorPos.y,
-          }}
-        />
+    <div
+      ref={wrapperRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[9998] opacity-0 mix-blend-difference transition-opacity duration-150"
+    >
+      {/* Main 16px dot (grows ~2x over interactive elements) */}
+      <div
+        ref={mainRef}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full bg-white will-change-transform"
+        style={{
+          width: BASE_SIZE,
+          height: BASE_SIZE,
+          transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)",
+          transition: "width 150ms ease, height 150ms ease",
+        }}
+      />
 
-        {/* ✅ FIRE TAIL WITH CUT-OUT UNDER CURSOR */}
-        {trail.map((point, i) => {
-          const size = BASE_SIZE * Math.pow(DECAY, i + 1);
-
-          return (
-            <div
-              key={i}
-              className="fixed -translate-x-1/2 -translate-y-1/2 bg-white rounded-full pointer-events-none"
-              style={{
-                width: size,
-                height: size,
-                left: point.x,
-                top: point.y,
-                opacity: 1 - i / TRAIL_COUNT,
-              }}
-            />
-          );
-        })}
-      </div>
-    </>
+      {/* Tail of 12 shrinking dots */}
+      {Array.from({ length: TRAIL_COUNT }).map((_, i) => {
+        const size = BASE_SIZE * Math.pow(DECAY, i + 1);
+        return (
+          <div
+            key={i}
+            ref={(el) => {
+              trailRefs.current[i] = el;
+            }}
+            className="pointer-events-none fixed left-0 top-0 rounded-full bg-white will-change-transform"
+            style={{
+              width: size,
+              height: size,
+              opacity: 1 - i / TRAIL_COUNT,
+              transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)",
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }

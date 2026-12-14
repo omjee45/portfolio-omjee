@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import LoadingPage, { shouldShowIntro } from "./pages/LoadingPage";
 import LandingPage from "./pages/LandingPage";
+import FollowCursor from "./components/effects/FollowCursor";
+import MusicToggle from "./components/MusicToggle";
 import { categories, categoryList, projectBySlug, projects } from "./data/projectIndex";
 import { NAME, PITCH } from "./data/site";
 
@@ -121,6 +123,9 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+
+      {location.pathname === "/" && <FollowCursor />}
+      <MusicToggle />
 
       {showIntro && (
         <LoadingPage onLoadingComplete={() => setShowIntro(false)} />
