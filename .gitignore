@@ -1,39 +1,61 @@
-# Logs
-logs
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Logs & caches
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+.eslintcache
 
-node_modules
-dist
-dist-ssr
-*.local
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.cert
+*.crt
+secrets.*
 
-# Editor directories and files
+# Cloudflare / Wrangler local state
+.wrangler/
+
+# Personal / local-only docs & notes
+PROFILE.md
+profile.md
+CLAUDE.md
+.claude/
+
+# Unoptimized screenshot inputs
+raw-screenshots/
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.tmp
+*.bak
+
+# Archives
 *.tar
 *.tar.gz
-
-# wrangler files
-.wrangler
-.dev.vars*
-!.dev.vars.example
-.env*
-!.env.example
-
-# Claude Code project guide (local-only)
-CLAUDE.md
-
-# Unoptimized screenshot inputs
-raw-screenshots/
+*.zip

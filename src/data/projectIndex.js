@@ -474,35 +474,6 @@ export const notes = {
       detail:
         "Clean business and pitch decks structured around key points, data slides, and audience readability.",
     },
-    // Private client case-note placeholders (2)
-    {
-      id: "case-private-1",
-      name: "Client Case Note 01",
-      summary: "Sanitized placeholder for a private client engagement.",
-      stack: ["Private", "Client-Owned"],
-      caseNote: {
-        clientType: "Generic client type — TODO: fill without naming client",
-        problem: "TODO: describe the business problem in neutral terms",
-        built: "TODO: describe what was delivered",
-        tools: "TODO: list tools used (e.g., React, Node.js, Wix)",
-        outcome: "TODO: add verifiable outcome only",
-        visibility: "Private · client-owned",
-      },
-    },
-    {
-      id: "case-private-2",
-      name: "Client Case Note 02",
-      summary: "Sanitized placeholder for a private client engagement.",
-      stack: ["Private", "Client-Owned"],
-      caseNote: {
-        clientType: "Generic client type — TODO: fill without naming client",
-        problem: "TODO: describe the business problem in neutral terms",
-        built: "TODO: describe what was delivered",
-        tools: "TODO: list tools used (e.g., Excel, Word, PowerPoint)",
-        outcome: "TODO: add verifiable outcome only",
-        visibility: "Private · client-owned",
-      },
-    },
   ],
   "cloud-devops": [
     {
